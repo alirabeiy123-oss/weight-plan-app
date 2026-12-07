@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطتي لتنزيل الوزن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday habit tool, calm and encouraging
+   IDEA a kitchen-fridge daily checklist: times hang on the side, ticks fill a monthly grid
+   PICTURE today's commitment ring + 30-day grid whose cells fill as days are kept
+   COLOUR fresh herb green ground fields, tomato accent, warm white; night = deep green-black
+   TYPE Readex Pro for figures and titles, IBM Plex Sans Arabic for text
+   LAYOUT phone first: header band, ring + figures, month grid, task list; wider screens put ring/grid beside the list */
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#101510);--ink:light-dark(#1b1f1a,#eef1ea);--mute:light-dark(#5f675d,#a8b2a5);--card:light-dark(#ffffff,#18201a);--line:light-dark(#e3dfd6,#2a352c);--g:light-dark(#1f6b45,#4fbf83);--gs:light-dark(#d9eadf,#1d3a29);--acc:light-dark(#e0472c,#ff7a5e);--band:light-dark(#1f6b45,#13281b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:22px max(5vw,16px) 70px}
+.top .in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px}
+.top h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.01em}
+.top p{margin:4px 0 0;opacity:.85}
+.dayno{font-family:"Readex Pro",sans-serif;font-size:15px;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:99px;white-space:nowrap}
+</style>
+<header class="top"><div class="in">
+  <div><h1>خطتي لتنزيل الوزن</h1><p id="dateLine">&nbsp;</p></div>
+  <div class="dayno" id="dayBadge">اليوم 1 من 30</div>
+</div></header>
+
+<style>
+.wrap{max-width:1100px;margin:-50px auto 0;padding:0 max(4vw,14px) 40px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.side{position:sticky;top:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.side{display:grid;gap:18px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{stroke:var(--gs)}.ring .fg{stroke:var(--g);transition:stroke-dashoffset .5s ease}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:"Readex Pro",sans-serif;font-size:32px}
+.ring b small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:-30px}
+.figs{display:grid;gap:10px}
+.fig2 .k{color:var(--mute);font-size:14px}
+.fig2 .v{font-family:"Readex Pro",sans-serif;font-size:26px;line-height:1.1}
+.fig2 .v.cum{color:var(--acc)}
+.bar{height:8px;background:var(--gs);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .5s}
+.month h2,.list h2{margin:0 0 12px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;font-size:13px;cursor:pointer;padding:0;font-family:"Readex Pro",sans-serif;position:relative}
+.cell.fut{color:var(--mute)}
+.cell.today{outline:2.5px solid var(--acc);outline-offset:1px}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell:focus-visible{outline:3px solid var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:13px;height:13px;border-radius:4px;display:inline-block}
+</style>
+<main class="wrap">
+  <div class="side">
+    <section class="card score" aria-label="نسبة الالتزام">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50" fill="none" stroke-width="14"/><circle class="fg" id="ringFg" cx="60" cy="60" r="50" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b><span id="dayPct" class="num">0%</span></b></div>
+      <div class="figs">
+        <div class="fig2"><div class="k" id="dayLbl">التزام اليوم</div><div class="v num" id="dayCount">0 من 0 مهمة</div></div>
+        <div class="fig2"><div class="k">الالتزام التراكمي من البداية</div><div class="v cum num" id="cumPct">0%</div><div class="bar"><i id="cumBar" style="width:0"></i></div></div>
+      </div>
+    </section>
+    <section class="card month">
+      <h2>الشهر</h2>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i style="background:var(--g)"></i>80% فأكثر</span><span><i style="background:color-mix(in srgb,var(--g) 50%,transparent)"></i>50 إلى 79%</span><span><i style="background:color-mix(in srgb,var(--acc) 45%,transparent)"></i>أقل من 50%</span><span><i style="border:2px solid var(--acc)"></i>اليوم</span></div>
+    </section>
+  </div>
+
+<style>
+.list .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.list .head h2{margin:0}
+.back{border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px}
+.note{font-size:14px;color:var(--mute);margin:0 0 8px}
+.tasks{list-style:none;margin:0;padding:0}
+.task{display:grid;grid-template-columns:4.6em minmax(0,1fr) 48px;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.t{font-family:"Readex Pro",sans-serif;font-size:17px;white-space:nowrap;color:var(--g);padding-top:2px}
+.t small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.ttl{font-weight:700;font-size:17px}
+.tag{font-size:12.5px;font-weight:500;padding:1px 9px;border-radius:99px;background:var(--gs);color:var(--ink);margin-inline-start:6px;vertical-align:2px;white-space:nowrap}
+.tag.water{background:color-mix(in srgb,#2f8fd8 22%,transparent)}.tag.walk,.tag.ex{background:color-mix(in srgb,var(--acc) 22%,transparent)}.tag.drink{background:color-mix(in srgb,#a4652b 25%,transparent)}.tag.weigh{background:color-mix(in srgb,#7a5bd0 22%,transparent)}
+.det{color:var(--mute);font-size:15px;margin-top:2px}
+.kc{font-size:13px;color:var(--mute);white-space:nowrap}
+.chk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.chk svg{width:24px;height:24px;opacity:0;transition:opacity .2s}
+.chk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.task.done .chk{background:var(--g);border-color:var(--g)}.task.done .chk svg{opacity:1}
+.task.done .ttl,.task.done .det{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 70%,transparent)}
+.chk:disabled{cursor:default;opacity:.6}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px;color:var(--mute)}
+.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;padding:10px 0}
+.mainc{display:grid;gap:18px}
+.shop .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.shop h2{margin:0;font-size:19px}
+.wks{display:flex;gap:6px;flex-wrap:wrap}
+.wks button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-family:"Readex Pro",sans-serif}
+.wks button.on{background:var(--g);border-color:var(--g);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--gs);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:40px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.scroll{overflow-x:auto}
+table.wk{width:100%;border-collapse:collapse;font-size:15px}
+.wk th{text-align:start;font-size:13px;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+.wk td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wk td:first-child{font-family:"Readex Pro",sans-serif;white-space:nowrap}
+.wk tr.cur td{background:color-mix(in srgb,var(--g) 9%,transparent)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;flex:none}}
+.grp h3{font-size:15px;margin:14px 0 4px;color:var(--g)}
+.it{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px}
+.it input{width:22px;height:22px;accent-color:var(--g);flex:none}
+.it .nm{flex:1}
+.it .q{font-family:"Readex Pro",sans-serif;font-size:14.5px;white-space:nowrap;color:var(--mute)}
+.it.got .nm{text-decoration:line-through;color:var(--mute)}
+</style>
+  <div class="mainc">
+  <section class="card list">
+    <div class="head"><h2 id="listTitle">مهام اليوم</h2><button class="back" id="backBtn" hidden>العودة لليوم</button></div>
+    <p class="note" id="listNote"></p>
+    <ul class="tasks" id="tasks"></ul>
+    <div class="foot"><span>السعرات تقريبية، والمجموع اليومي حوالي 1750 سعرة.</span><button class="lnk" id="resetBtn">إعادة بدء الخطة</button></div>
+  </section>
+
+  <section class="card shop" id="week">
+    <div class="head"><h2>الأسبوع</h2><div class="wks" id="wks" role="tablist" aria-label="اختر الأسبوع"></div></div>
+    <div class="seg" role="tablist"><button id="tabMeals" class="on" aria-selected="true">وجبات الأسبوع</button><button id="tabShop" aria-selected="false">قائمة المشتريات</button></div>
+    <div id="mealsView"><div class="scroll"><table class="stack wk"><thead><tr><th>اليوم</th><th>الفطور</th><th>السناك</th><th>الغداء</th><th>العشاء</th></tr></thead><tbody id="wkBody"></tbody></table></div></div>
+    <div id="shopView" hidden>
+      <p class="note" id="shopNote"></p>
+      <div id="shopList"></div>
+      <p class="note">من الأساسيات في المطبخ: زيت زيتون، كمون، طحينة، ثوم، ملح وفلفل أسود، بهارات كبسة ومندي وتكا.</p>
+    </div>
+  </section>
+  </div>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(10,14,10,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.box{background:var(--card);border-radius:20px;padding:24px;max-width:380px;width:100%;text-align:center}
+.box h3{margin:0 0 6px;font-family:"Readex Pro",sans-serif;font-size:22px}
+.big{font-family:"Readex Pro",sans-serif;font-size:56px;line-height:1.1;color:var(--g)}
+.box p{color:var(--mute);margin:6px 0 16px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--g);color:#fff;font-weight:700}
+.btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--acc)}
+</style>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="box" id="dlgBox"></div></div>
+
+<script>
+{
+const B=[
+ {t:"فول مدمس",d:"كوب فول بملعقة صغيرة زيت زيتون وكمون وليمون + نصف رغيف بر + خيار وطماطم",k:420,p:"foul"},
+ {t:"تونة وخضار",d:"علبة تونة بالماء + خيار وطماطم وجرجير + نصف رغيف بر",k:350,p:"tuna"},
+ {t:"فول بالطماطم",d:"كوب فول مدمس مطبوخ بالطماطم والبصل + نصف رغيف بر + جرجير",k:410,p:"foul"},
+ {t:"ساندويتش دجاج",d:"نصف رغيف بر + 100 غ صدر دجاج مشوي + خس وطماطم وخيار",k:370,p:"chicken"},
+ {t:"أومليت خفيف",d:"بيضة واحدة + بياض بيضتين بالخضار + نصف رغيف بر",k:330,p:"egg"},
+ {t:"حمص بالطحينة",d:"4 ملاعق كبيرة حمص بالطحينة وزيت قليل + خيار وطماطم + نصف رغيف بر",k:390,p:"foul"},
+ {t:"فول وبيضة",d:"ثلاثة أرباع كوب فول مدمس + بيضة مسلوقة + نصف رغيف بر",k:430,p:"foul"}];
+const S=[
+ {t:"زبادي وتفاحة",d:"علبة زبادي يوناني + تفاحة",k:200},
+ {t:"لبن وبرتقالة",d:"كوب لبن قليل الدسم + برتقالة",k:180},
+ {t:"لوز وتفاحة",d:"12 حبة لوز + تفاحة صغيرة",k:190},
+ {t:"زبادي وكمثرى",d:"علبة زبادي قليل الدسم + كمثرى",k:190},
+ {t:"خضار وحمص",d:"أصابع جزر وخيار + ملعقتان كبيرتان حمص",k:160},
+ {t:"لبن وجوافة",d:"كوب لبن قليل الدسم + جوافة",k:170},
+ {t:"موزة ولوز",d:"موزة صغيرة + 8 حبات لوز",k:190}];
+const L=[
+ {t:"دجاج مشوي ورز",d:"200 غ دجاج مشوي + كوب رز بسمتي + صحن سلطة بملعقة زيت زيتون",k:650,p:"chicken"},
+ {t:"سمك مشوي ورز",d:"200 غ سمك مشوي (هامور أو بلطي) + كوب رز + سلطة",k:600,p:"fish"},
+ {t:"كبسة دجاج",d:"كوب رز كبسة + 200 غ دجاج بدون جلد + سلطة خضراء",k:680,p:"chicken"},
+ {t:"صيادية سمك",d:"كوب رز صيادية + 200 غ سمك + سلطة طحينة خفيفة",k:650,p:"fish"},
+ {t:"صدر دجاج بالفرن",d:"200 غ صدر دجاج بالخضار في الفرن + حبة بطاطس مشوية متوسطة + سلطة",k:560,p:"chicken"},
+ {t:"فيليه سمك بالليمون",d:"200 غ فيليه سمك بالفرن بالليمون والثوم + كوب رز + خضار سوتيه",k:590,p:"fish"},
+ {t:"دجاج تكا",d:"200 غ دجاج تكا + نصف رغيف بر + سلطة + علبة زبادي",k:620,p:"chicken"},
+ {t:"سلمون مشوي",d:"150 غ سلمون مشوي + ثلاثة أرباع كوب رز + سلطة",k:640,p:"fish"},
+ {t:"مندي دجاج",d:"كوب رز مندي + 200 غ دجاج بدون جلد + سلطة وصلصة طماطم",k:690,p:"chicken"},
+ {t:"صينية سمك بالخضار",d:"200 غ سمك بالطماطم والفلفل والبصل في الفرن + كوب رز",k:620,p:"fish"},
+ {t:"مكرونة بالدجاج",d:"كوب مكرونة قمح كامل مطبوخة + 150 غ صدر دجاج + صلصة طماطم",k:610,p:"chicken"},
+ {t:"لحم بالمرق والخضار",d:"200 غ لحم قليل الدهن بالمرق والخضار + كوب رز",k:670,p:"meat"}];
+const D=[
+ {t:"تونة وسلطة",d:"علبة تونة بالماء + صحن سلطة كبير + ربع رغيف بر",k:350,p:"tuna"},
+ {t:"فول خفيف",d:"نصف كوب فول مدمس بالطماطم + خيار + ربع رغيف بر",k:320,p:"foul"},
+ {t:"دجاج وخضار سوتيه",d:"150 غ صدر دجاج مشوي + خضار سوتيه بملعقة صغيرة زيت",k:380,p:"chicken"},
+ {t:"شوربة عدس وسلطة",d:"صحن شوربة عدس + سلطة خضراء",k:350,p:"lentil"},
+ {t:"سلطة تونة بالذرة",d:"علبة تونة بالماء + 3 ملاعق ذرة + خس وخيار وطماطم + ليمون",k:360,p:"tuna"},
+ {t:"سمك مشوي وسلطة",d:"150 غ سمك مشوي + صحن سلطة كبير",k:340,p:"fish"},
+ {t:"ساندويتش تونة",d:"نصف رغيف بر بالتونة والخس والطماطم والخيار",k:380,p:"tuna"},
+ {t:"شوربة دجاج بالخضار",d:"صحن شوربة خضار + 100 غ دجاج مقطع",k:330,p:"chicken"},
+ {t:"سلطة دجاج",d:"120 غ دجاج مشوي مقطع + خس وخيار وطماطم + ليمون وملعقة صغيرة زيت زيتون",k:330,p:"chicken"},
+ {t:"فول بالطحينة",d:"نصف كوب فول مدمس + ملعقة صغيرة طحينة + ليمون + خيار",k:340,p:"foul"}];
+const EX="قرفصاء على الكرسي، ضغط على الجدار، بلانك، خطوات على الدرج: 3 جولات";
+const DAYS=30;
+
+function mealsFor(n){
+  const bi=(n-1)%B.length,si=(n*3)%S.length,li=(n*5)%L.length;let di=(n*7)%D.length;
+  for(let i=0;i<D.length;i++){const j=(di+i)%D.length;if(D[j].p!==L[li].p&&D[j].p!==B[bi].p){di=j;break}}
+  return{bi,si,li,di};
+}
+const SAL={cuc:1,tom:1,let:.25};
+const BI=[{foul:1,bread:.5,cuc:1,tom:1,lemon:.5},{tuna:1,cuc:1,tom:1,aru:.5,bread:.5},{foul:1,tom:1,oni:.5,bread:.5,aru:.5},{chk:100,bread:.5,let:.25,tom:1,cuc:1},{egg:3,pep:.5,tom:1,oni:.25,bread:.5},{hum:4,cuc:1,tom:1,bread:.5},{foul:.75,egg:1,bread:.5}];
+const SI=[{yog:1,app:1},{lab:1,ora:1},{alm:12,app:1},{yogl:1,pea:1},{car:1,cuc:1,hum:2},{lab:1,gua:1},{ban:1,alm:8}];
+const LI=[{chk:200,rice:1,...SAL,lemon:.5},{fish:200,rice:1,...SAL,lemon:.5},{chk:200,rice:1,...SAL,tom:2,oni:.5},{fish:200,rice:1,...SAL,oni:.5},{chk:200,veg:150,pot:1,...SAL},{fish:200,rice:1,veg:150,lemon:1},{chk:200,bread:.5,...SAL,yogl:1},{sal:150,rice:.75,...SAL,lemon:.5},{chk:200,rice:1,...SAL,tom:2},{fish:200,tom:2,pep:1,oni:1,rice:1},{pasta:1,chk:150,sauce:.5},{meat:200,veg:150,rice:1}];
+const DI=[{tuna:1,...SAL,bread:.25,lemon:.5},{foul:.5,tom:1,cuc:1,bread:.25},{chk:150,veg:200},{lent:50,...SAL,oni:.5},{tuna:1,corn:3,let:.25,cuc:1,tom:1,lemon:.5},{fish:150,...SAL,lemon:.5},{tuna:1,bread:.5,let:.25,tom:1,cuc:1},{veg:200,chk:100},{chk:120,let:.25,cuc:1,tom:1,lemon:.5},{foul:.5,lemon:.5,cuc:1}];
+const up=(x,st)=>Math.ceil(x/st-1e-9)*st;
+const kg=g=>g>=1000?(Math.ceil(g/100)/10)+" كغ":up(g,50)+" غ";
+const SG={"علب":"علبة","حبات":"حبة","رؤوس":"رأس","ربطات":"ربطة","أرغفة":"رغيف","أكياس":"كيس"};
+const CNT=(w)=>x=>{const c=Math.ceil(x-1e-9);return c+" "+(c===1&&SG[w]?SG[w]:w)};
+const C={
+ chk:["دجاج بدون جلد (صدور وقطع)","p",kg],fish:["سمك (هامور، بلطي، فيليه)","p",kg],sal:["سلمون","p",kg],meat:["لحم قليل الدهن","p",kg],
+ tuna:["تونة بالماء","p",CNT("علب")],egg:["بيض","p",CNT("حبات")],
+ cuc:["خيار","v",CNT("حبات")],tom:["طماطم","v",CNT("حبات")],let:["خس","v",CNT("رؤوس")],aru:["جرجير","v",CNT("ربطات")],oni:["بصل","v",CNT("حبات")],pep:["فلفل رومي","v",CNT("حبات")],car:["جزر","v",CNT("حبات")],pot:["بطاطس متوسطة","v",CNT("حبات")],veg:["خضار مشكلة طازجة أو مجمدة","v",kg],lemon:["ليمون","v",CNT("حبات")],gin:["زنجبيل طازج","v",kg],
+ app:["تفاح","f",CNT("حبات")],ora:["برتقال","f",CNT("حبات")],pea:["كمثرى","f",CNT("حبات")],gua:["جوافة","f",CNT("حبات")],ban:["موز صغير","f",CNT("حبات")],
+ yog:["زبادي يوناني","d",CNT("علب")],yogl:["زبادي قليل الدسم","d",CNT("علب")],lab:["لبن قليل الدسم","d",x=>up(x*.25,.5)+" لتر"],
+ foul:["فول مدمس","g",x=>Math.ceil(x/1.5-1e-9)+" علب (400 غ)"],hum:["حمص بالطحينة جاهز","g",x=>Math.ceil(x/16-1e-9)+" علبة (250 غ)"],lent:["عدس أحمر","g",kg],rice:["رز بسمتي","g",x=>kg(x*65)],pasta:["مكرونة قمح كامل","g",x=>kg(x*75)],bread:["خبز بر","g",CNT("أرغفة")],corn:["ذرة","g",x=>Math.ceil(x/10-1e-9)+" علبة صغيرة"],sauce:["صلصة طماطم","g",CNT("علبة")],alm:["لوز","g",x=>kg(x*1.2)],
+ date:["تمر","x",CNT("حبات")],tea:["شاي أخضر","x",CNT("أكياس")]};
+const GR=[["p","البروتين"],["v","الخضار"],["f","الفواكه"],["d","الألبان"],["g","النشويات والبقوليات"],["x","التمر والمشروبات"]];
+function weekDays(w){const a=[];for(let n=7*(w-1)+1;n<=Math.min(7*w,DAYS);n++)a.push(n);return a}
+function shopFor(w){
+  const t={};const add=o=>{for(const k in o)t[k]=(t[k]||0)+o[k]};
+  weekDays(w).forEach(n=>{const m=mealsFor(n);add(BI[m.bi]);add(SI[m.si]);add(LI[m.li]);add(DI[m.di]);add({date:2,tea:1});add(n%2?{}:{gin:10,lemon:.25})});
+  return t;
+}
+function tasksFor(n){
+  const w=Math.ceil(n/7), o=(n-1)%7;
+  const m=mealsFor(n),b=B[m.bi],s=S[m.si],l=L[m.li],dn=D[m.di];
+  const walk=w<=2?30:w<=4?40:50;
+  const t=[];
+  if(o===0)t.push({id:"wt",tm:"07:00",c:"weigh",g:"قياس",t:"وزن الصباح",d:"بعد الحمام وقبل الأكل، وسجّل الرقم"});
+  t.push({id:"w1",tm:"07:45",c:"water",g:"ماء",t:"كوبان ماء",d:"قبل الفطور"});
+  t.push({id:"bf",tm:"08:00",c:"meal",g:"فطور",t:b.t,d:b.d,k:b.k});
+  t.push({id:"w2",tm:"10:45",c:"water",g:"ماء",t:"كوبان ماء",d:"قبل السناك"});
+  t.push({id:"sn",tm:"11:00",c:"meal",g:"سناك",t:s.t,d:s.d,k:s.k});
+  t.push({id:"w3",tm:"13:45",c:"water",g:"ماء",t:"كوبان ماء",d:"قبل الغداء"});
+  t.push({id:"ln",tm:"14:00",c:"meal",g:"غداء",t:l.t,d:l.d+". نصف الصحن خضار",k:l.k});
+  if(w<=2)t.push({id:"pw1",tm:"14:40",c:"walk",g:"مشي",t:"مشي خفيف 10 دقائق",d:"بعد الغداء"});
+  t.push({id:"cf",tm:"17:00",c:"drink",g:"مشروب",t:"شاي أخضر العصر",d:"كوب شاي أخضر بدون سكر + تمرتان فقط",k:50});
+  t.push({id:"wk",tm:"18:00",c:"walk",g:"مشي",t:"المشي "+walk+" دقيقة",d:w<=2?"بخطوة مريحة، حوالي 6000 خطوة":w<=4?"حوالي 8000 خطوة":"مشي سريع، حوالي 10,000 خطوة"});
+  if((w===3||w===4)&&(o===1||o===4) || (w>=5&&(o===0||o===2||o===4)))t.push({id:"ex",tm:"18:45",c:"ex",g:"تمرين",t:"تمارين مقاومة 20 دقيقة",d:EX});
+  t.push({id:"w4",tm:"19:45",c:"water",g:"ماء",t:"كوبان ماء",d:"قبل العشاء"});
+  t.push({id:"dn",tm:"20:00",c:"meal",g:"عشاء",t:dn.t,d:dn.d,k:dn.k});
+  if(w<=2)t.push({id:"pw2",tm:"20:40",c:"walk",g:"مشي",t:"مشي خفيف 10 دقائق",d:"بعد العشاء، ثم المطبخ مغلق"});
+  t.push(n%2?{id:"hd",tm:"21:00",c:"drink",g:"مشروب",t:"مشروب الكمون",d:"كوب ماء مغلي بملعقة صغيرة كمون، بدون سكر"}:{id:"hd",tm:"21:00",c:"drink",g:"مشروب",t:"مشروب الزنجبيل",d:"كوب ماء مغلي بشرائح زنجبيل طازج وليمون، بدون سكر"});
+  return t;
+}
+
+const K="wl-plan-v1";
+let dref=null,writing=false,pending=false;
+async function push(){if(!dref)return;if(writing){pending=true;return}writing=true;try{await dref.set({start:st.start,done:st.done,seen:st.seen,buy:st.buy||{}})}catch(e){}writing=false;if(pending){pending=false;push()}}
+function save(){store.set(st);push()}
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const pd=s=>{const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
+const store={get(){try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}},set(v){try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}}};
+let st=store.get();
+function fresh(){st={start:ymd(new Date()),done:{},seen:ymd(new Date())};save()}
+if(!st||!st.start)fresh();
+const todayN=()=>Math.round((pd(ymd(new Date()))-pd(st.start))/864e5)+1;
+let view=null;
+
+const fmtT=s=>{let[h,m]=s.split(":").map(Number);const a=h<12?"ص":"م";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+a};
+const dateOf=n=>{const d=pd(st.start);d.setDate(d.getDate()+n-1);return d};
+const dfmt=new Intl.DateTimeFormat("ar-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"});
+const doneOf=n=>new Set(st.done[n]||[]);
+function stat(n){const t=tasksFor(n),d=doneOf(n);let c=0;t.forEach(x=>{if(d.has(x.id))c++});return{c,tot:t.length}}
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+function cum(){const T=Math.min(todayN(),DAYS);let c=0,tot=0;for(let n=1;n<=T;n++){const s=stat(n);c+=s.c;tot+=s.tot}return pct(c,tot)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+
+function render(){
+  const T=todayN(), cur=Math.min(Math.max(T,1),DAYS), v=view||cur;
+  $("dateLine").textContent=dfmt.format(new Date());
+  $("dayBadge").textContent=T>DAYS?"انتهى الشهر":"اليوم "+cur+" من "+DAYS;
+  const s=stat(v),p=pct(s.c,s.tot);
+  $("dayPct").textContent=p+"%";
+  $("ringFg").setAttribute("stroke-dashoffset",(314.16*(1-p/100)).toFixed(1));
+  $("dayLbl").textContent=v===cur?"التزام اليوم":"التزام اليوم "+v;
+  $("dayCount").textContent=s.c+" من "+s.tot+" مهمة";
+  const cp=cum();$("cumPct").textContent=cp+"%";$("cumBar").style.width=cp+"%";
+  let g="";
+  for(let n=1;n<=DAYS;n++){
+    const x=stat(n),q=pct(x.c,x.tot),fut=n>T;
+    let bg="transparent",col="";
+    if(!fut){bg=q>=80?"var(--g)":q>=50?"color-mix(in srgb,var(--g) 50%,transparent)":"color-mix(in srgb,var(--acc) 45%,transparent)";if(q>=80)col="color:#fff;"}
+    g+='<button class="cell'+(fut?" fut":"")+(n===cur&&T<=DAYS?" today":"")+(n===v?" sel":"")+'" data-n="'+n+'" style="background:'+bg+";"+col+'" aria-label="اليوم '+n+(fut?"":"، التزام "+q+"%")+'">'+n+"</button>";
+  }
+  $("grid").innerHTML=g;
+  renderWeek();
+  const ed=v===T;
+  $("listTitle").textContent=v===cur?"مهام اليوم":"مهام اليوم "+v;
+  $("backBtn").hidden=v===cur;
+  $("listNote").textContent=dfmt.format(dateOf(v))+(ed?"":v>T?"، معاينة لليوم القادم":"، يوم سابق للعرض فقط");
+  const dn=doneOf(v);
+  $("tasks").innerHTML=tasksFor(v).map(x=>'<li class="task'+(dn.has(x.id)?" done":"")+'"><div class="t">'+fmtT(x.tm)+"</div><div><div class=\"ttl\">"+esc(x.t)+'<span class="tag '+x.c+'">'+x.g+'</span></div><div class="det">'+esc(x.d)+"</div>"+(x.k?'<div class="kc">حوالي '+x.k+" سعرة</div>":"")+'</div><button class="chk" data-id="'+x.id+'" aria-pressed="'+dn.has(x.id)+'" aria-label="'+esc(x.t)+'"'+(ed?"":" disabled")+">"+CHK+"</button></li>").join("");
+}
+
+let wk=null,tab="meals";
+function renderWeek(){
+  const T=Math.min(Math.max(todayN(),1),DAYS),cw=Math.ceil(T/7),w=wk||cw,nw=Math.ceil(DAYS/7);
+  let h="";for(let i=1;i<=nw;i++)h+='<button data-w="'+i+'" class="'+(i===w?"on":"")+'" aria-selected="'+(i===w)+'">'+i+"</button>";
+  $("wks").innerHTML=h;
+  $("tabMeals").classList.toggle("on",tab==="meals");$("tabShop").classList.toggle("on",tab==="shop");
+  $("tabMeals").setAttribute("aria-selected",tab==="meals");$("tabShop").setAttribute("aria-selected",tab==="shop");
+  $("mealsView").hidden=tab!=="meals";$("shopView").hidden=tab!=="shop";
+  const days=weekDays(w),df=new Intl.DateTimeFormat("ar-u-ca-gregory-nu-latn",{weekday:"short",day:"numeric",month:"short"});
+  $("wkBody").innerHTML=days.map(n=>{const m=mealsFor(n);return'<tr class="'+(n===T?"cur":"")+'"><td data-l="اليوم">'+n+" · "+df.format(dateOf(n))+'</td><td data-l="الفطور">'+esc(B[m.bi].t)+'</td><td data-l="السناك">'+esc(S[m.si].t)+'</td><td data-l="الغداء">'+esc(L[m.li].t)+'</td><td data-l="العشاء">'+esc(D[m.di].t)+"</td></tr>"}).join("");
+  const t=shopFor(w),got=new Set((st.buy||{})[w]||[]);
+  $("shopNote").textContent="كل ما تحتاجه للأيام "+days[0]+" إلى "+days[days.length-1]+" ("+df.format(dateOf(days[0]))+" إلى "+df.format(dateOf(days[days.length-1]))+"). الكميات مقرّبة لأعلى.";
+  $("shopList").innerHTML=GR.map(([g,nm])=>{const ks=Object.keys(t).filter(k=>C[k]&&C[k][1]===g);if(!ks.length)return"";return'<div class="grp"><h3>'+nm+"</h3>"+ks.map(k=>'<label class="it'+(got.has(k)?" got":"")+'"><input type="checkbox" data-k="'+k+'"'+(got.has(k)?" checked":"")+'><span class="nm">'+C[k][0]+'</span><span class="q">'+C[k][2](t[k])+"</span></label>").join("")+"</div>"}).join("");
+}
+$("wks").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wk=+b.dataset.w;renderWeek()});
+$("tabMeals").addEventListener("click",()=>{tab="meals";renderWeek()});
+$("tabShop").addEventListener("click",()=>{tab="shop";renderWeek()});
+$("shopList").addEventListener("change",e=>{const i=e.target.closest("input[data-k]");if(!i)return;const w=wk||Math.ceil(Math.min(Math.max(todayN(),1),DAYS)/7);st.buy=st.buy||{};const g=new Set(st.buy[w]||[]);i.checked?g.add(i.dataset.k):g.delete(i.dataset.k);st.buy[w]=[...g];save();renderWeek()});
+function dlg(html){$("dlgBox").innerHTML=html;$("dlg").hidden=false}
+function close(){$("dlg").hidden=true}
+
+function dayCheck(){
+  const today=ymd(new Date());
+  if(st.seen!==today){
+    const y=todayN()-1;st.seen=today;save();view=null;
+    if(y>=1&&y<=DAYS){const s=stat(y);dlg('<h3>ملخص اليوم '+y+'</h3><div class="big">'+pct(s.c,s.tot)+'%</div><p>أنجزت '+s.c+" من "+s.tot+" مهمة. التزامك التراكمي "+cum()+'%.</p><div class="btns"><button class="btn" data-a="close">ابدأ اليوم</button></div>')}
+  }
+  if(todayN()>DAYS){dlg('<h3>انتهى الشهر</h3><div class="big">'+cum()+'%</div><p>نسبة التزامك خلال 30 يوماً. سجّل وزنك وابدأ شهراً جديداً.</p><div class="btns"><button class="btn" data-a="new">ابدأ شهراً جديداً</button><button class="btn alt" data-a="close">عرض الشهر</button></div>')}
+  render();
+}
+
+$("tasks").addEventListener("click",e=>{
+  const b=e.target.closest(".chk");if(!b||b.disabled)return;
+  const n=todayN(),d=doneOf(n),id=b.dataset.id;
+  d.has(id)?d.delete(id):d.add(id);st.done[n]=[...d];save();render();
+  const s=stat(n);if(s.c===s.tot)dlg('<h3>أحسنت</h3><div class="big">100%</div><p>أنجزت كل مهام اليوم. التزامك التراكمي '+cum()+'%.</p><div class="btns"><button class="btn" data-a="close">تمام</button></div>');
+});
+$("grid").addEventListener("click",e=>{const c=e.target.closest(".cell");if(!c)return;const n=+c.dataset.n;view=n===Math.min(todayN(),DAYS)?null:n;render()});
+$("backBtn").addEventListener("click",()=>{view=null;render()});
+$("resetBtn").addEventListener("click",()=>dlg('<h3>إعادة بدء الخطة؟</h3><p>سيُمسح كل التقدم ويبدأ اليوم الأول من اليوم.</p><div class="btns"><button class="btn red" data-a="new">نعم، ابدأ من جديد</button><button class="btn alt" data-a="close">إلغاء</button></div>'));
+$("dlg").addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(e.target.id==="dlg"||(a&&a.dataset.a==="close"))close();else if(a&&a.dataset.a==="new"){fresh();view=null;close();render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+setInterval(dayCheck,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayCheck()});
+dayCheck();
+(async()=>{try{
+  const db=await window.claude?.use?.("db"),u=await window.claude?.use?.("user");
+  if(!db||!u)return;const id=await u.id();if(!id)return;
+  dref=db.doc("data/users/"+id+"/plan");
+  const s=await dref.get();
+  if(s.exists){const d=s.data();if(d&&d.start){st={start:String(d.start),done:JSON.parse(JSON.stringify(d.done||{})),seen:String(d.seen||st.seen),buy:JSON.parse(JSON.stringify(d.buy||{}))};store.set(st);view=null;dayCheck()}}
+  else push();
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
